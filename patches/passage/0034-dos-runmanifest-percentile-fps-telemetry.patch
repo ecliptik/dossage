@@ -99,7 +99,6 @@ print's own single call site -- catching every abnormal exit is out of
 scope for this patch.
 
 Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01ULWUsqCW7jJL5TdiFQMJwf
 ---
  gameSource/game.cpp | 154 ++++++++++++++++++++++++++++++++++++++++++--
  1 file changed, 149 insertions(+), 5 deletions(-)

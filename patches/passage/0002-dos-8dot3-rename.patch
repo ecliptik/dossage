@@ -42,7 +42,6 @@ Verified: builds clean, boots to title screen and gameplay under
 DOSBox-X with lfn=false (real-MS-DOS-representative).
 
 Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01FcoAbBcGQZAJ6j8PUBuGrg
 ---
  gameSource/World.cpp                          |  10 +++---
  gameSource/game.cpp                           |  29 ++++++++++--------

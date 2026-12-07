@@ -62,7 +62,6 @@ iteration captures nothing by design), zero rejects in all three
 buckets, time(NULL) average 14.97-15.02fps, game time 4:58-4:59.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017TKEXpxndNddTzMQkSdtBX
 ---
  gameSource/game.cpp | 143 ++++++++++++++++++++++++++------------------
  1 file changed, 86 insertions(+), 57 deletions(-)

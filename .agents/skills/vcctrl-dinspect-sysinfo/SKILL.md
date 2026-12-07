@@ -55,7 +55,7 @@ detected field, a bug fix). The Pi that runs the daemon has no checkout of
 `dosfetch` — the binary is vendored specifically so the daemon never needs
 one.
 
-1. Build in `/home/claude/git/dosfetch` (Open Watcom — see that repo's own
+1. Build in `$HOME/git/dosfetch` (Open Watcom — see that repo's own
    `make`).
 2. Copy the built `dinspect.exe` to `vcctrl/vendor/dinspect.exe`, replacing
    the checked-in copy.

@@ -272,7 +272,7 @@ RUNMANIFEST capture to `SDL_GetTicksNS()` (the pacer's own clock)
 instead of `gettimeofday()`, exactly the fix direction above. Authored by
 the `15fps` session as Phase 0 of a separate DX2-50 investigation,
 committed `60ad807` on branch `dx2-50-15fps` in an isolated worktree
-(`/home/claude/git/dossage-dx2-50`), independently verified present by
+(`$HOME/git/dossage-dx2-50`), independently verified present by
 this session (commit, patch files, and build manifest all checked
 directly). DOSBox-X smoke (correctness only, not a performance claim)
 across three builds shows `fps_p50` collapsed from `16.67` to exactly

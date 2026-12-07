@@ -817,7 +817,7 @@ the root cause, and it sat unrecognised in a log for hours.
   and merged to `main` 2026-09-04 as `2881cfc`**: `patches/passage/0036`,
   originally committed `60ad807`
   on branch `dx2-50-15fps` (isolated worktree
-  `/home/claude/git/dossage-dx2-50`), re-bases the capture onto
+  `$HOME/git/dossage-dx2-50`), re-bases the capture onto
   `SDL_GetTicksNS()` -- the pacer's own clock -- instead of
   `gettimeofday()`. DOSBox-X smoke (correctness only) across three builds
   shows `fps_p50` collapsed from `16.67` to exactly `15.00` (the design

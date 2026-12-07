@@ -44,7 +44,6 @@ against 299 s of engine time. Real-hardware confirmation is the
 Round 3 cells.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017TKEXpxndNddTzMQkSdtBX
 ---
  gameSource/game.cpp | 27 +++++++++++++++++++++++++++
  1 file changed, 27 insertions(+)

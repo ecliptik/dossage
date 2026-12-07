@@ -329,7 +329,7 @@ here rather than in the vcctrl repo's own docs.
   RUNMANIFEST block, expected and filterable by duration in analysis.
 - **`build_sha12` path caveat**: recomputable via `make build-sha12`, but
   only from the exact worktree a build came from -- a feature-branch
-  build made in an isolated worktree (e.g. `/home/claude/git/dossage-dx2-50`)
+  build made in an isolated worktree (e.g. `$HOME/git/dossage-dx2-50`)
   will not necessarily reproduce the same hash if recomputed from a
   different checkout of the same branch/commit. Confirm which worktree a
   given `build_sha12` was generated in before treating a mismatch as a

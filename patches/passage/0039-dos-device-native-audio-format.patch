@@ -64,7 +64,6 @@ Verified three ways before any rig time:
 - The witness line prints on every launch as designed.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017TKEXpxndNddTzMQkSdtBX
 ---
  gameSource/musicPlayer.cpp | 316 +++++++++++++++++++++++++++++--------
  1 file changed, 251 insertions(+), 65 deletions(-)

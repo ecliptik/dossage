@@ -55,7 +55,6 @@ build_sha12=9c90db0e7905) already cites 0034's own diff, so that file
 stays frozen.
 
 Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01TYcLv9sr97HFUcYBXKMgTu
 ---
  gameSource/game.cpp | 70 ++++++++++++++++++++++++++++++++-------------
  1 file changed, 50 insertions(+), 20 deletions(-)

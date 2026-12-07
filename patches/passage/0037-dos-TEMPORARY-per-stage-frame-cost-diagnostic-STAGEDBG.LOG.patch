@@ -65,7 +65,6 @@ numbers are otherwise not meaningful for the real question, per this
 repo's rule.
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017TKEXpxndNddTzMQkSdtBX
 ---
  gameSource/World.cpp |  15 ++++
  gameSource/game.cpp  | 181 ++++++++++++++++++++++++++++++++++++++++++-

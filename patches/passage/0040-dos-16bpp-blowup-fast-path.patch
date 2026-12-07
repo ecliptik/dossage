@@ -29,7 +29,6 @@ title with 13 distinct colors), and three full DOSBox-X lives on the
 patched build ran clean (14.97-15.02 fps, fps_p95 14.98-14.99).
 
 Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_017TKEXpxndNddTzMQkSdtBX
 ---
  gameSource/blowUp.cpp | 58 +++++++++++++++++++++++++++++++++++++++++++
  1 file changed, 58 insertions(+)
