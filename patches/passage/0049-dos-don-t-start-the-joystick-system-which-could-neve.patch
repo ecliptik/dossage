@@ -1,0 +1,49 @@
+From 439479092991f076a7b62a41f4479152f0e9a1e0 Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 00:56:11 -0800
+Subject: [PATCH 49/49] dos: don't start the joystick system, which could never
+ work here
+
+SDL's DOS driver reports nhats = 0, and the game closes any joystick
+without a hat, so every stick was opened and closed again at start.
+getJoyPushed() also asked a NULL joystick for its axes up to eight times
+a frame. DOS is keyboard only, and the docs now say so.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gameSource/game.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index ac21ec6..359399a 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -233,6 +233,11 @@ int joyThreshold = 25000;
+ 
+ char getJoyPushed( Uint8 inHatPosition ) {
+ 
++    // DOS-PORT: SDL3 sets an error string for every call on a NULL joystick
++    if( joystick == NULL ) {
++        return false;
++        }
++
+     Sint16 x = SDL_GetJoystickAxis(joystick, 0);
+     Sint16 y = SDL_GetJoystickAxis(joystick, 1);
+     
+@@ -894,6 +899,13 @@ int mainFunction( int inArgCount, char **inArgs ) {
+     Uint32 initFlags =
+         SDL_INIT_VIDEO | SDL_INIT_JOYSTICK;
+ 
++    #ifdef __DJGPP__
++        // DOS-PORT: keyboard only. The DOS joystick driver reports no hat,
++        // and the code below closes any joystick without one, so a stick
++        // never worked here.
++        initFlags = SDL_INIT_VIDEO;
++    #endif
++
+     #ifdef __mac__
+         // SDL_Init is dreadfully slow if we try to init JOYSTICK on MacOSX
+         // not sure why---maybe it's searching all devices or something like
+-- 
+2.47.3
+
