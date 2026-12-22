@@ -1,0 +1,53 @@
+From d1002a266b42fd8078c5560dbb18906345260d5b Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 01:11:33 -0800
+Subject: [PATCH] dos: no disk commits during play
+
+Why DOS needs this: every SDL backend log line ended in fflush + fsync,
+and the present path wrote up to six in a row every 100 frames. On a CF
+card one commit can stall a frame for 150-500 ms, which would explain the
+243-326 ms frames DOSSAGE shows about once per 100 frames. The log is now
+kept in memory during a life (SDL patches 0138 and 0139).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ gameSource/game.cpp | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index 359399a..1f4adca 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -184,6 +184,11 @@ extern "C" {
+ volatile uint32_t g_dos_sfx_synth_active_count = 0;
+ }
+ 
++// DOS-PORT: in the SDL backend, see mainFunction()
++#ifdef __DJGPP__
++extern "C" void dos_port_dbg_flush_point( void );
++#endif
++
+ 
+ // the joystick to read from, or NULL if there's no available joystick
+ SDL_Joystick *joystick;
+@@ -1052,7 +1057,17 @@ int mainFunction( int inArgCount, char **inArgs ) {
+         }
+     
+     // keep playing until player quits
++    // DOS-PORT: from here the SDL backend keeps its log lines in memory (SDL
++    // patch 0139). Each line used to be committed to disk, up to six in a
++    // row every 100 frames. They are written between lives and at exit;
++    // DOS_PORT_LOG_SYNC=1 brings back one commit per line.
++#ifdef __DJGPP__
++    dos_port_dbg_flush_point();
++#endif
+     while( playGame() ) {
++#ifdef __DJGPP__
++        dos_port_dbg_flush_point();
++#endif
+         }
+     
+     stopMusic();
+-- 
+2.47.3
+
