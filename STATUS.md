@@ -9,8 +9,8 @@ target_sdl_version: "3"
 graphics_api: software
 native_resolution: 640x480 (default; settings/screenWidth.ini + screenHeight.ini), fullscreen-forced on DOS
 color_depth: 32bpp window surface (SDL_GetWindowSurface default); DOSBox-X confirmed
-audio_stack: raw SDL_OpenAudioDeviceStream pull-callback, from-scratch software synth (Timbre/Envelope) -- no SDL_mixer, no file decode
-input_stack: keyboard (arrow keys, SDL_SCANCODE_*); joystick via SDL_GetJoysticks/SDL_OpenJoystick, unverified on real hardware
+audio_stack: SDL_OpenAudioDeviceStream playing music/SONG.WAV, rendered at build time by the game's own synth -- no SDL_mixer; without a sound card the game runs without music (patch 0044)
+input_stack: keyboard only (arrow keys, SDL_SCANCODE_*); the SDL joystick system is not started on DOS (patch 0049)
 filesystem_dependencies: settings/*.ini (read/write), gameSource/*.tga graphics, music/music.tga -- several asset filenames exceed 8.3, DOSBox-X tested with lfn=true pending a rename pass
 threading: none (only Thread::staticSleep() -- a sleep, not a spawned thread)
 networking: none

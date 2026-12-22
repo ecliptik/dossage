@@ -65,9 +65,9 @@ Contains `DOSSAGE.EXE`, the `CWSDPMI.EXE` DPMI host, license texts, and the comp
 ### To run DOSSAGE (the DOS machine)
 
 - **CPU:** 486DX2-50 or faster
-- **RAM:** 8 MB or more (DPMI; the game itself is modest)
+- **RAM:** 20 MB to hold the game and its music in memory (measured in DOSBox-X). With less, down to 8 MB, CWSDPMI swaps to disk: it then needs about 12 MB of free disk space
 - **Video:** VESA 2.0+ via [UniVBE](https://en.wikipedia.org/wiki/SciTech_SNAP) strongly recommended -- see [Video cards](#video-cards) below
-- **Sound:** Sound Blaster-compatible, or none (Passage runs silently without one)
+- **Sound:** Sound Blaster-compatible, or none (the game then plays without music)
 - **OS:** MS-DOS 6.22 or compatible
 
 ### To build DOSSAGE (a Linux or macOS host)
@@ -176,7 +176,8 @@ C:\> CD \DOSSAGE
 C:\DOSSAGE> DOSSAGE.EXE
 ```
 
-Any key dismisses the title screen and starts the game. Arrow keys move.
+Any key dismisses the title screen and starts the game. Arrow keys move;
+the game is played on the keyboard only (no joystick).
 **Q** or **ESC** quits, printing a frame-rate summary. A full playthrough is
 about five minutes -- that is the whole point of the piece.
 
@@ -207,7 +208,7 @@ was re-run, after which it reported `Universal VESA VBE 6.70 (VBE 3.0)`.
 |---|---|
 | **Cirrus CL-GD5430/5434** | **Validated, all four CPU tiers.** Runs banked -- the shared layer force-disables LFB on this chip for a genuine hardware aperture defect. 14.97-15.02 fps. |
 | **S3 ViRGE (86C375)** | **Validated, all four CPU tiers.** Uses LFB at 320x240x16. 15.02 fps across the whole CPU range -- the least margin-sensitive of the three cards. |
-| **ATI Mach64** | **Validated, all four CPU tiers, current build.** Runs 640x480 16bpp via LFB, forced with `SDL_HINT_DOS_FORCE_MODE_ID` (no native 320x240 mode). 14.97-15.02 fps. |
+| **ATI Mach64** | **Validated, all four CPU tiers, current build.** Runs 640x480 16bpp via LFB, chosen by the game because the card has no 320x240 mode. 14.97-15.02 fps. |
 
 ## How This Project Is Developed
 
@@ -228,7 +229,7 @@ DOSSAGE's own source -- the build system, scripts, and documentation -- is **MIT
 | [DOSSAGE port source](./LICENSE) (this repo) | Build system, patches, scripts, docs | MIT | n/a - source, not the binary |
 | [Passage](https://github.com/jasonrohrer/Passage) | The game itself, by Jason Rohrer (2007) | [Public domain](https://hcsoftware.sourceforge.net/passage/) | Yes |
 | [minorGems](https://github.com/jasonrohrer/minorGems) | Rohrer's own utility library (file/string/time/thread/TGA-decode subset only) | [Public domain](https://github.com/jasonrohrer/minorGems/blob/master/no_copyright.txt) | Yes |
-| [SDL3](https://www.libsdl.org/) | Platform layer; its [DOS backend](https://github.com/libsdl-org/SDL/pull/15377) is what makes the port possible, including audio (Passage's own synth drives SDL3's core audio-stream API directly -- no SDL3_mixer, no file-decode codec) | [zlib](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) | Yes |
+| [SDL3](https://www.libsdl.org/) | Platform layer; its [DOS backend](https://github.com/libsdl-org/SDL/pull/15377) is what makes the port possible, including audio (the song is rendered to a WAV at build time by Passage's own synth and played through SDL3's audio stream -- no SDL3_mixer) | [zlib](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt) | Yes |
 | [DJGPP](https://www.delorie.com/djgpp/) libc | 32-bit DOS C runtime, by DJ Delorie | [free to use unmodified](https://www.delorie.com/djgpp/v2faq/faq19_1.html) + [GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) for linked `libgcc` code | Yes - neither imposes GPL on the result |
 | [CWSDPMI](https://www.delorie.com/pub/djgpp/current/v2misc/) | DPMI host, by Charles W. Sandmann | freeware, redistributable | No - ships alongside as a separate program |
 

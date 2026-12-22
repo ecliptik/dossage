@@ -309,7 +309,9 @@ HOW TO RUN
     DPMI, not EMS).
  3. If you have a Sound Blaster or compatible card, set BLASTER, e.g.
         SET BLASTER=A220 I5 D1 H5 T6
-    DOSSAGE runs silently with no sound card at all.
+    Without a sound card the game runs, but without music.
+    With less than 20 MB of RAM, CWSDPMI swaps to disk: leave about
+    12 MB free. 8 MB of RAM is the least that was tested.
  4. Load a VESA 2.0+ BIOS driver if your video card doesn't provide
     one in its firmware (UniVBE as a fallback).
  5. Run:
@@ -317,8 +319,8 @@ HOW TO RUN
         C:\DOSSAGE>DOSSAGE
 
 Any key dismisses the title screen and starts the game. Arrow keys
-move. Q or ESC quits. A full playthrough is about five minutes --
-that is the whole point of the piece.
+move (keyboard only, no joystick). Q or ESC quits. A full playthrough
+is about five minutes -- that is the whole point of the piece.
 
 GAME DATA
 ---------
