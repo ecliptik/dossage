@@ -1,0 +1,59 @@
+From 2035cc2a60857cae8b375ddca14335b99923f1cc Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 00:56:11 -0800
+Subject: [PATCH 47/49] dos: F no longer sets the video mode every frame, B
+ steps once per press
+
+F toggles fullscreen, which DOS always is: createScreen() forced it back
+and destroyed and re-created the window, once per frame while the key
+was down. F is ignored on DOS now. B changes the picture's scale; it
+does so once per press instead of on every frame it is held.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gameSource/game.cpp | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index 8e15fcd..0ee87ea 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -2181,7 +2181,15 @@ char playGame() {
+             }
+ 
+         
+-        if( getKeyDown( SDL_SCANCODE_B ) ) {
++        char scaleKeyDown = getKeyDown( SDL_SCANCODE_B );
++        char scaleKeyPressed = scaleKeyDown;
++#ifdef __DJGPP__
++        // DOS-PORT: one step per press, not one per frame the key is held
++        static char scaleKeyWasDown = false;
++        scaleKeyPressed = scaleKeyDown && ! scaleKeyWasDown;
++        scaleKeyWasDown = scaleKeyDown;
++#endif
++        if( scaleKeyPressed ) {
+             // adjust blowup factor
+             blowUpFactor += blowUpStep;
+             
+@@ -2206,6 +2214,10 @@ char playGame() {
+ 
+             }
+ 
++#ifndef __DJGPP__
++        // DOS-PORT: DOS is always fullscreen. createScreen() put the setting
++        // straight back, so all this did was a full mode set on every frame
++        // the key was held.
+         if( getKeyDown( SDL_SCANCODE_F ) ) {
+             // toggle fullscreen mode
+             fullScreen = ! fullScreen;
+@@ -2213,6 +2225,7 @@ char playGame() {
+             // create a new screen surface (and destroy old one)
+             createScreen();
+             }
++#endif
+         
+             
+ 
+-- 
+2.47.3
+
