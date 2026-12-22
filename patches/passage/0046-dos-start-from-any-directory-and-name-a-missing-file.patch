@@ -1,0 +1,121 @@
+From 11e52c22ad292c823d74d2e0d818fc2ce0a289cd Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 00:56:11 -0800
+Subject: [PATCH 46/49] dos: start from any directory, and name a missing file
+ in text mode
+
+Started as C:\\>DOSSAGE\\DOSSAGE, the game found neither its settings nor
+its graphics: it set 640x480 and then dereferenced the NULL image
+readTGA() returned, leaving the machine in a graphics mode.
+
+It now changes to the directory in argv[0], restores the user's own
+directory at exit, and checks its graphics files before the first mode
+set. SONG.WAV is not on the list: without it the game runs silently.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gameSource/game.cpp | 81 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 81 insertions(+)
+
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index a60935c..8e15fcd 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -771,6 +771,82 @@ void createScreen() {
+ 
+ 
+ 
++#ifdef __DJGPP__
++// DOS-PORT: every asset is opened relative to the current directory, so
++// C:\>DOSSAGE\DOSSAGE used to find none of them and crash inside the
++// graphics mode. Go to the program's own directory first, and put the
++// user's directory back at exit (DOS has one current directory per drive,
++// shared with the shell).
++static char startDirectory[ FILENAME_MAX ] = "";
++
++static void restoreStartDirectory() {
++    if( startDirectory[0] != '\0' ) {
++        chdir( startDirectory );
++        }
++    }
++
++static void changeToProgramDirectory( const char *inProgramPath ) {
++    char programDirectory[ FILENAME_MAX ];
++
++    if( inProgramPath == NULL ||
++        strlen( inProgramPath ) >= sizeof( programDirectory ) ) {
++        return;
++        }
++    strcpy( programDirectory, inProgramPath );
++
++    // DJGPP reports the full path with forward slashes; accept both
++    char *lastSlash = NULL;
++    for( char *c = programDirectory; *c != '\0'; c++ ) {
++        if( *c == '/' || *c == '\\' ) {
++            lastSlash = c;
++            }
++        }
++    if( lastSlash == NULL ) {
++        return;
++        }
++    if( lastSlash == programDirectory ||
++        ( lastSlash == programDirectory + 2 &&
++          programDirectory[1] == ':' ) ) {
++        // the root directory keeps its slash
++        lastSlash ++;
++        }
++    *lastSlash = '\0';
++
++    if( getcwd( startDirectory, sizeof( startDirectory ) ) == NULL ) {
++        startDirectory[0] = '\0';
++        }
++    else {
++        atexit( restoreStartDirectory );
++        }
++    chdir( programDirectory );
++    }
++
++
++// DOS-PORT: says which file is missing while still in text mode. The
++// loaders dereference a NULL image instead, after the mode set.
++static char checkGameFiles() {
++    const char *files[] = {
++        "graphics/title.tga", "graphics/numerals.tga",
++        "graphics/tileSet.tga", "graphics/chest.tga",
++        "graphics/charspr.tga", "graphics/charsad.tga",
++        "graphics/spouse.tga", "graphics/cprize.tga",
++        "graphics/cdust.tga", "graphics/heart.tga" };
++
++    for( unsigned int i=0; i<sizeof( files ) / sizeof( files[0] ); i++ ) {
++        FILE *f = fopen( files[i], "rb" );
++        if( f == NULL ) {
++            printf( "DOSSAGE can't find its file %s.\n"
++                    "Keep DOSSAGE.EXE together with the GRAPHICS, MUSIC and "
++                    "SETTINGS directories.\n", files[i] );
++            return false;
++            }
++        fclose( f );
++        }
++    return true;
++    }
++#endif
++
++
+ int mainFunction( int inArgCount, char **inArgs ) {
+ 
+     // let catch_int handle interrupt (^c)
+@@ -778,6 +854,11 @@ int mainFunction( int inArgCount, char **inArgs ) {
+ 
+ 
+ #ifdef __DJGPP__
++    changeToProgramDirectory( inArgs[0] );
++    if( ! checkGameFiles() ) {
++        return 1;
++        }
++
+     // DOS-PORT: without this, SDL3-DOS's window-surface flush silently
+     // writes nowhere visible despite SDL_UpdateWindowSurface reporting
+     // success (see .sdl-dos-ports/shared/patches/sdl3-dos/README.md and
+-- 
+2.47.3
+
