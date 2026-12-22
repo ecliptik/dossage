@@ -1,0 +1,91 @@
+From 58f254f82438a6fa41b045d7551c056370d5e662 Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 00:56:11 -0800
+Subject: [PATCH 44/49] dos: a missing sound card no longer stops the game from
+ starting
+
+SDL_INIT_AUDIO was part of the one SDL_Init() call, so without a
+BLASTER variable, or with a card the DSP probe rejects, the game printed
+"Couldn't initialize SDL" and exited. The README promises it runs
+silently there.
+
+Audio now has its own SDL_InitSubSystem() after video. When it fails,
+the reason is printed in text mode and the game runs without music. The
+rest already copes with a missing stream: loudness and restart calls
+return an error, and the pump sees an empty ring and leaves at once.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gameSource/game.cpp        | 18 +++++++++++++++---
+ gameSource/musicPlayer.cpp |  4 ++++
+ 2 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index 675d108..a60935c 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -873,8 +873,10 @@ int mainFunction( int inArgCount, char **inArgs ) {
+     // does not; without this, startMusic() fails with "Audio subsystem
+     // is not initialized" (confirmed via a temporary diagnostic log
+     // during audio verification, 2026-08-26).
++    // DOS-PORT: audio is initialized on its own, below, so that a machine
++    // without a sound card still gets the game.
+     Uint32 initFlags =
+-        SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_JOYSTICK;
++        SDL_INIT_VIDEO | SDL_INIT_JOYSTICK;
+ 
+     #ifdef __mac__
+         // SDL_Init is dreadfully slow if we try to init JOYSTICK on MacOSX
+@@ -882,7 +884,7 @@ int mainFunction( int inArgCount, char **inArgs ) {
+         // that.
+         // Couldn't find anything online about this.
+         initFlags =
+-	    SDL_INIT_VIDEO | SDL_INIT_AUDIO;
++	    SDL_INIT_VIDEO;
+     #endif
+ 
+     if( ! SDL_Init( initFlags ) ) {
+@@ -890,6 +892,14 @@ int mainFunction( int inArgCount, char **inArgs ) {
+         return -1;
+         }
+ 
++    // DOS-PORT: no BLASTER variable, an incomplete one or a card that does
++    // not answer all end here. SDL's dummy driver is demand-only, so nothing
++    // else would catch it. Play on without music.
++    char audioReady = SDL_InitSubSystem( SDL_INIT_AUDIO );
++    if( ! audioReady ) {
++        printf( "No sound: %s\nPlaying without music.\n", SDL_GetError() );
++        }
++
+     SDL_HideCursor();
+ 
+ 
+@@ -1028,7 +1038,9 @@ int mainFunction( int inArgCount, char **inArgs ) {
+     
+ 
+     setMusicLoudness( 0 );
+-    startMusic( "music.tga" );
++    if( audioReady ) {
++        startMusic( "music.tga" );
++        }
+     
+     // keep playing until player quits
+     while( playGame() ) {
+diff --git a/gameSource/musicPlayer.cpp b/gameSource/musicPlayer.cpp
+index ce54693..37d49c9 100644
+--- a/gameSource/musicPlayer.cpp
++++ b/gameSource/musicPlayer.cpp
+@@ -903,6 +903,10 @@ void startMusic( const char *inTGAFileName ) {
+ 
+     if( audioStream == NULL ) {
+         printf( "Unable to open audio: %s\n", SDL_GetError() );
++        // DOS-PORT: nothing will play the song, so give its memory back
++        SDL_free( songBuffer );
++        songBuffer = NULL;
++        songBufferLen = 0;
+         return;
+         }
+ 
+-- 
+2.47.3
+
