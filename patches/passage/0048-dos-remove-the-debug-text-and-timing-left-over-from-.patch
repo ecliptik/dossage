@@ -1,0 +1,189 @@
+From a29cd184ea0bf523802ed86911035978d8d14619 Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 00:56:11 -0800
+Subject: [PATCH 48/49] dos: remove the debug text and timing left over from
+ development
+
+- The two hash tables printed their hit ratio on the text screen after
+  the game had quit.
+- The settings read printed a TEMPORARY DIAGNOSTIC line at every start.
+- The FLIPDBG.LOG timing in the fallback display path opened, wrote and
+  closed a file every 20 frames.
+- getAnimationListSize() had no caller left.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gameSource/HashTable.h |  4 ++
+ gameSource/World.cpp   |  4 --
+ gameSource/World.h     |  5 ---
+ gameSource/game.cpp    | 84 ------------------------------------------
+ 4 files changed, 4 insertions(+), 93 deletions(-)
+
+diff --git a/gameSource/HashTable.h b/gameSource/HashTable.h
+index 6bbc5e4..55a8b25 100644
+--- a/gameSource/HashTable.h
++++ b/gameSource/HashTable.h
+@@ -90,9 +90,13 @@ HashTable<Type>::~HashTable() {
+     delete [] mKeysA;
+     delete [] mKeysB;
+ 
++#ifndef __DJGPP__
++    // DOS-PORT: static tables, so on DOS this landed on the text screen
++    // after the game had quit
+     printf( "%d hits, %d misses, %f hit ratio\n", 
+             mHitCount, mMissCount, 
+             mHitCount / (double)( mHitCount + mMissCount ) );
++#endif
+     }
+ 
+ 
+diff --git a/gameSource/World.cpp b/gameSource/World.cpp
+index a77dbea..fa58c1e 100644
+--- a/gameSource/World.cpp
++++ b/gameSource/World.cpp
+@@ -199,10 +199,6 @@ class Animation {
+ SimpleVector<Animation> animationList;
+ 
+ 
+-// DOS-PORT: temporary diagnostic accessor, see World.h.
+-int getAnimationListSize() {
+-    return animationList.size();
+-    }
+ 
+ 
+ 
+diff --git a/gameSource/World.h b/gameSource/World.h
+index efc8913..0a0f142 100644
+--- a/gameSource/World.h
++++ b/gameSource/World.h
+@@ -62,8 +62,3 @@ int getTileWidth();
+ int getTileHeight();
+ 
+ 
+-// DOS-PORT: temporary diagnostic accessor (RENDERDBG.LOG in game.cpp) --
+-// see isSpritePresent's own comment in World.cpp for why this count
+-// matters. To be reverted alongside the rest of that diagnostic.
+-int getAnimationListSize();
+-
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index 0ee87ea..ac21ec6 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -368,19 +368,6 @@ void flipScreen( SDL_Surface *inScreen ) {
+         SDL_UnlockSurface( renderSurface );
+         }
+ 
+-#ifdef __DJGPP__
+-    // TEMPORARY DIAGNOSTIC (FLIPDBG.LOG): neither the render-loop
+-    // diagnostic (RENDERDBG.LOG, patch 0010, brackets only the
+-    // sampleFromWorld double loop) nor the SDL3-DOS backend's own
+-    // flush-timing block (times SDL_UpdateWindowSurface's own hardware
+-    // write) cover this function's SDL_BlitSurface call -- a full
+-    // renderSurface -> window-surface format-conversion blit, done in
+-    // plain SDL3 software blit code, potentially over the FULL window
+-    // resolution (640x480), not the tiny 100x12 game image. Time it
+-    // directly rather than assuming it's cheap.
+-    double blitStartTime = Time::getCurrentTime();
+-#endif
+-
+     // DOS-PORT: blowupOntoScreen only ever writes a centered sub-rect of
+     // renderSurface (the actual blown-up game image) -- the rest of a
+     // full-screen (640x480) renderSurface is static letterbox border,
+@@ -414,28 +401,6 @@ void flipScreen( SDL_Surface *inScreen ) {
+         SDL_BlitSurface( renderSurface, &srcRect, inScreen, &dstRect );
+         }
+ 
+-#ifdef __DJGPP__
+-    {
+-        double blitElapsed = Time::getCurrentTime() - blitStartTime;
+-        static double blitElapsedTotal = 0;
+-        static int blitFrameCount = 0;
+-        blitElapsedTotal += blitElapsed;
+-        blitFrameCount ++;
+-        if( blitFrameCount >= 20 ) {
+-            FILE *flipLog = fopen( "FLIPDBG.LOG", "a" );
+-            if( flipLog != NULL ) {
+-                fprintf( flipLog,
+-                         "[blit-cost n=%d] blit_avg_ms=%f\n",
+-                         blitFrameCount,
+-                         1000.0 * blitElapsedTotal / blitFrameCount );
+-                fclose( flipLog );
+-                }
+-            blitElapsedTotal = 0;
+-            blitFrameCount = 0;
+-            }
+-        }
+-#endif
+-
+     // dstRect may have been clipped in place by SDL_BlitSurface -- use
+     // the still-original srcRect (never handed to BlitSurface as a
+     // mutable dstrect) for the present step instead.
+@@ -536,39 +501,9 @@ void flipGameImageOntoScreen( SDL_Surface *inScreen ) {
+         SDL_FillSurfaceRect( renderSurface, NULL, 0x00000000 );
+         }
+ 
+-#ifdef __DJGPP__
+-    // TEMPORARY DIAGNOSTIC (FLIPDBG.LOG): also untimed by any existing
+-    // diagnostic -- scales the 100x12(ish) gameImage up onto renderSurface
+-    // (up to 640x480) every frame. See flipScreen()'s own comment for why
+-    // this whole present path needs direct measurement.
+-    double blowupStartTime = Time::getCurrentTime();
+-#endif
+-
+     blowupOntoScreen( gameImage,
+ 		      width, totalImageHeight, blowUpFactor, renderSurface );
+ 
+-#ifdef __DJGPP__
+-    {
+-        double blowupElapsed = Time::getCurrentTime() - blowupStartTime;
+-        static double blowupElapsedTotal = 0;
+-        static int blowupFrameCount = 0;
+-        blowupElapsedTotal += blowupElapsed;
+-        blowupFrameCount ++;
+-        if( blowupFrameCount >= 20 ) {
+-            FILE *flipLog = fopen( "FLIPDBG.LOG", "a" );
+-            if( flipLog != NULL ) {
+-                fprintf( flipLog,
+-                         "[blowup-cost n=%d] blowup_avg_ms=%f\n",
+-                         blowupFrameCount,
+-                         1000.0 * blowupElapsedTotal / blowupFrameCount );
+-                fclose( flipLog );
+-                }
+-            blowupElapsedTotal = 0;
+-            blowupFrameCount = 0;
+-            }
+-        }
+-#endif
+-
+     flipScreen( inScreen );
+ 
+     // we've handled any blow up change
+@@ -997,25 +932,6 @@ int mainFunction( int inArgCount, char **inArgs ) {
+     int readHeight = SettingsManager::getIntSetting( "height",
+                                                     &heightFound );
+ 
+-#ifdef __DJGPP__
+-    // TEMPORARY DIAGNOSTIC: real-hardware data (486DX2-50, 2026-08-27)
+-    // showed "Screen dimensions for fullscreen mode: 640x480" printed
+-    // even after independently confirming (sha256, not TYPE+OCR) that
+-    // settings/width.ini and height.ini genuinely say "320"/"240" on
+-    // that exact machine, and that CWD at launch is correctly
+-    // C:\DOSSAGE (settings/ resolves correctly relative to it) -- ruling
+-    // out both a transfer gap and a CWD mismatch. This exposes exactly
+-    // where the read diverges from the file content: whether
+-    // SettingsManager::getIntSetting reports found=false at all (a
+-    // File/Path-layer problem below this line) or found=true with the
+-    // wrong value (a parsing problem). No new log file needed -- reuses
+-    // the STDOUT.TXT redirect every real-hardware round already
+-    // captures.
+-    printf( "DOS-PORT settings diagnostic: width found=%d value=%d, "
+-            "height found=%d value=%d\n",
+-            (int)widthFound, readWidth, (int)heightFound, readHeight );
+-#endif
+-
+     if( widthFound && heightFound ) {
+         // override hard-coded defaults
+         screenWidth = readWidth;
+-- 
+2.47.3
+
