@@ -20,7 +20,8 @@
 // musicPlayer.h (which only exposes the game-facing API), so declared
 // here to match musicPlayer.cpp exactly.
 extern int sampleRate;
-extern double entireGridDuraton;
+extern int w;
+extern int gridStepDurationInSamples;
 extern double musicLoudness;
 void loadMusicImage( const char *inTGAFileName );
 // The original per-sample synthesis (musicPlayer.cpp), kept under this
@@ -73,19 +74,22 @@ int main( int inNumArgs, char **inArgs ) {
     // timbre's rand() calls).
     srand( 1 );
 
-    // loadMusicImage sets entireGridDuraton and sampleRate is fixed at
-    // file scope (22050) -- both pure computation, no device I/O.
+    // loadMusicImage sets the grid width w; gridStepDurationInSamples is
+    // fixed at file scope -- both pure computation, no device I/O.
     loadMusicImage( "music.tga" );
 
     musicLoudness = 1.0;
 
-    const Sint64 totalSamples =
-        (Sint64)( entireGridDuraton * sampleRate + 0.5 );
+    // One loop is a whole number of grid steps, and the synth's step is
+    // truncated to whole samples (0.25 s at 22050 Hz is 5512.5, so 5512).
+    // Rendering 136 s of wall time instead ran 272 frames into the next
+    // loop, so the game played the song's first 12 ms twice at every loop.
+    const Sint64 totalSamples = (Sint64)w * gridStepDurationInSamples;
     const Sint64 totalBytes = totalSamples * 4; // S16 stereo
 
     printf( "Rendering %.2f seconds (%lld samples, %lld bytes) at "
             "%d Hz stereo S16...\n",
-            entireGridDuraton, (long long)totalSamples,
+            (double)totalSamples / sampleRate, (long long)totalSamples,
             (long long)totalBytes, sampleRate );
 
     SDL_AudioSpec spec;
