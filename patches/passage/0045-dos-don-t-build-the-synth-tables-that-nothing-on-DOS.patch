@@ -1,0 +1,40 @@
+From 225c1dd7800885ab89f450f84d8c640de2465390 Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Tue, 22 Dec 2026 00:56:11 -0800
+Subject: [PATCH 45/49] dos: don't build the synth tables that nothing on DOS
+ reads
+
+startMusic() still built four Timbre and four Envelope tables plus the
+note grid. Their only reader is synthesizeAudioCallback(), which the
+game stopped registering when the song became a pre-rendered WAV (0005).
+At 22050 Hz the envelopes alone are 13,757,952 bytes.
+
+tools/render-music calls loadMusicImage() itself and is unchanged.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+---
+ gameSource/musicPlayer.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/gameSource/musicPlayer.cpp b/gameSource/musicPlayer.cpp
+index 37d49c9..6b23ce6 100644
+--- a/gameSource/musicPlayer.cpp
++++ b/gameSource/musicPlayer.cpp
+@@ -847,7 +847,14 @@ void loadMusicImage( const char *inTGAFileName ) {
+ 
+ void startMusic( const char *inTGAFileName ) {
+ 
++#ifndef __DJGPP__
++    // DOS-PORT: the note grid, timbres and envelopes are only read by
++    // synthesizeAudioCallback(), which DOS never registers: the song is
++    // pre-rendered. Building them cost 13.8 MB of envelopes and about
++    // 460,000 sin() calls at the high tier, before the title screen.
++    // stopMusic() copes with them missing (h is 0, the pointers are NULL).
+     loadMusicImage( inTGAFileName );
++#endif
+ 
+     // DOS-PORT: load the pre-rendered song (see audioCallback's comment
+     // above and tools/render-music/render_music.cpp) -- a single
+-- 
+2.47.3
+
