@@ -54,7 +54,7 @@ methodology: [docs/BENCHMARK-PLAN.md](docs/BENCHMARK-PLAN.md).
 
 See [Releases](https://github.com/ecliptik/dossage/releases) for pre-built binaries, or build from source (see [Quickstart](#quickstart)).
 
-**Latest release:** [`dossage.zip`](https://github.com/ecliptik/dossage/releases/download/v1.0.0/dossage.zip) (v1.0.0)
+**Latest release:** [`dossage.zip`](https://github.com/ecliptik/dossage/releases/download/v1.0.1/dossage.zip) (v1.0.1)
 
 Contains `DOSSAGE.EXE`, the `CWSDPMI.EXE` DPMI host, license texts, and the complete game -- see [Game Assets](#game-assets) above.
 
