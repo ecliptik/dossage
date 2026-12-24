@@ -110,6 +110,10 @@ bases (`/blob/<tag>/` on GitHub, `/src/tag/<tag>/` on Forgejo).
    these, but that stripping is exactly the kind of thing a future edit
    to the target could silently break. `unzip -l` and actually read the
    list; don't assume the target still does what its comment says.
+   Then run both tests on the unpacked archive, not on `build/stage`:
+   `tests/run-nosound-test.sh DIR` and `tests/run-memory-test.sh DIR`. The
+   second one fills memory with junk before the start, as the last program
+   does on a real machine; 1.0.1 would have failed it.
 4. **Write the notes once**, as a real file (not a shell heredoc --
    heredocs are exactly how the hard-wrap bug happened), then derive a
    per-host copy by substituting the link base (`FORGEJO` is taken from
