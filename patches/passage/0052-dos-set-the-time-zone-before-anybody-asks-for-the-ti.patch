@@ -1,0 +1,39 @@
+From 9bcce28b8425a23e0ab53040a42b1881fafcd69f Mon Sep 17 00:00:00 2001
+From: Micheal Waltz <micheal@ecliptik.com>
+Date: Wed, 23 Dec 2026 17:13:21 -0800
+Subject: [PATCH] dos: set the time zone before anybody asks for the time
+
+Why DOS needs this: DOS usually has no TZ. DJGPP's gettimeofday(), which the
+frame loop reads, then works from zone rules nobody set, whatever the program
+before left in memory. In DOSBox-X, with free memory filled with one junk
+byte beforehand, the walk ran at 6.3 instead of 15 frames a second. TZ=UTC0
+gives DOS's own time; a TZ that the user has set is kept.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ gameSource/game.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/gameSource/game.cpp b/gameSource/game.cpp
+index 159906b..30458ee 100644
+--- a/gameSource/game.cpp
++++ b/gameSource/game.cpp
+@@ -794,6 +794,15 @@ static char checkGameFiles() {
+ 
+ int mainFunction( int inArgCount, char **inArgs ) {
+ 
++#ifdef __DJGPP__
++    // Without TZ, DJGPP's time() and gettimeofday() work from zone rules
++    // nobody set: whatever the last program left in memory.  The frame loop
++    // reads that clock, and with a bad leftover each read is so slow that the
++    // walk drops to half its frame rate.  With UTC0 the time is DOS's own.
++    setenv( "TZ", "UTC0", 0 );
++    tzset();
++#endif
++
+     // let catch_int handle interrupt (^c)
+     signal( SIGINT, catch_int );
+ 
+-- 
+2.47.3
+
