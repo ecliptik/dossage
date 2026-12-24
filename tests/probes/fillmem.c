@@ -9,13 +9,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <dpmi.h>
 
 int main(int argc, char **argv)
 {
     int n = argc > 1 ? atoi(argv[1]) : 0;
     size_t size = 1024 * 1024, total = 0;
     unsigned long r = 12345;
-    while (size >= 4096) {
+    size_t limit = 64UL * 1024 * 1024;
+    __dpmi_free_mem_info info;
+
+    /* physical memory only: beyond it CWSDPMI would fill its swap file */
+    if (__dpmi_get_free_memory_information(&info) == 0 &&
+        info.total_number_of_free_pages != -1 && info.total_number_of_free_pages != 0)
+        limit = (size_t)info.total_number_of_free_pages * 4096;
+    while (size >= 4096 && total < limit) {
         unsigned char *p = malloc(size);
         if (!p) { size /= 2; continue; }
         if (n) memset(p, n, size);
@@ -25,7 +33,6 @@ int main(int argc, char **argv)
             for (i = 0; i < size / 4; i++) { r = r * 1103515245UL + 12345; q[i] = r ^ (r >> 16); }
         }
         total += size;
-        if (total > 200UL * 1024 * 1024) break;
     }
     printf("fillmem: %lu KB filled with %s\n", (unsigned long)(total / 1024), n ? "one byte value" : "random bytes");
     return 0;
